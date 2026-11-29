@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="calc">
+  <div class="c-top">
+    <span class="c-burger" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="c-title">Standard</span>
+  </div>
+  <div class="c-display">
+    <span class="c-dot" id="cDot"></span>
+    <div class="c-expr" id="cExpr"></div>
+    <div class="c-value" id="cValue">0</div>
+  </div>
+  <div class="c-mem"><span>MC</span><span>MR</span><span>M+</span><span>M-</span><span>MS</span></div>
+  <div class="c-keys" id="cKeys">
+    <button data-k="%" class="op">%</button>
+    <button data-k="E" class="op">CE</button>
+    <button data-k="C" class="op">C</button>
+    <button data-k="B" class="op" aria-label="Backspace">⌫</button>
+    <button data-k="i" class="op"><sup>1</sup>/<sub>x</sub></button>
+    <button data-k="s" class="op">x<sup>2</sup></button>
+    <button data-k="r" class="op"><sup>2</sup>√x</button>
+    <button data-k="/" class="op">÷</button>
+    <button data-k="7" class="num">7</button>
+    <button data-k="8" class="num">8</button>
+    <button data-k="9" class="num">9</button>
+    <button data-k="*" class="op">×</button>
+    <button data-k="4" class="num">4</button>
+    <button data-k="5" class="num">5</button>
+    <button data-k="6" class="num">6</button>
+    <button data-k="-" class="op">−</button>
+    <button data-k="1" class="num">1</button>
+    <button data-k="2" class="num">2</button>
+    <button data-k="3" class="num">3</button>
+    <button data-k="+" class="op">+</button>
+    <button data-k="n" class="num">+/−</button>
+    <button data-k="0" class="num">0</button>
+    <button data-k="." class="num">.</button>
+    <button data-k="=" class="eq">=</button>
+  </div>
+</main>
+
+<canvas id="fx"></canvas>
+<div id="flash"></div>
+
+<div id="vault" hidden>
+  <div class="aurora"><i></i><i></i><i></i><i></i></div>
+  <div class="grain"></div>
+  <div class="spot" id="spot"></div>
+
+  <header class="titlebar" data-tauri-drag-region>
+    <div class="brand" data-tauri-drag-region>
+      <span class="logo-mark"></span>
+      <span class="glitch" data-text="NOCTURNE" data-tauri-drag-region>NOCTURNE</span>
+    </div>
+    <button class="palette-hint" id="paletteBtn" data-ic="search">Search or jump to… <kbd>Ctrl</kbd><kbd>K</kbd></button>
+    <div class="win-btns">
+      <button id="wMin" data-ic="minus" title="Minimize"></button>
+      <button id="wMax" data-ic="square" title="Maximize"></button>
+      <button id="wClose" data-ic="x" title="Close" class="close"></button>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="nav-label">Vault</div>
+    <button class="nav-btn active" data-view="home" data-ic="home" style="--n:0">Home</button>
+    <button class="nav-btn" data-view="library" data-ic="grid" style="--n:1">Library</button>
+    <button class="nav-btn" data-view="collections" data-ic="folder" style="--n:2">Collections</button>
+    <div class="nav-label">Web</div>
+    <button class="nav-btn" data-view="search" data-ic="globe" style="--n:3">Search</button>
+    <button class="nav-btn" data-view="pull" data-ic="download" style="--n:4">Pull <span class="badge" id="dlBadge" hidden>0</span></button>
+    <button class="nav-btn" data-view="subs" data-ic="rss" style="--n:5">Subscriptions</button>
+    <div class="nav-label">You</div>
+    <button class="nav-btn" data-view="stats" data-ic="chart" style="--n:6">Stats</button>
+    <button class="nav-btn" data-view="settings" data-ic="sliders" style="--n:7">Settings</button>
+
+    <div class="side-foot">
+      <div class="meter">
+        <div class="meter-top"><span data-ic="shield">Encrypted</span><b id="meterSize">0 B</b></div>
+        <div class="meter-bar"><i id="meterBar"></i></div>
+        <small id="meterCount">0 items</small>
+      </div>
+      <button class="lock-btn" id="lockBtn" data-ic="lock">Lock vault <kbd>Esc</kbd></button>
+    </div>
+  </aside>
+
+  <section class="main" id="main">
+
+    <div class="view active" id="view-home">
+      <div class="hero"><h1 id="homeTitle">Welcome back</h1><p id="homeSub"></p></div>
+      <div class="home-stats" id="homeStats"></div>
+      <div class="shelf" id="shelfContinue"><h2>Continue watching</h2><div class="row"></div></div>
+      <div class="shelf" id="shelfRecent"><h2>Recently added</h2><div class="row"></div></div>
+      <div class="shelf" id="shelfFav"><h2>Favorites</h2><div class="row"></div></div>
+      <div class="empty" id="homeEmpty" hidden>
+        <div class="orb"></div>
+        <h2>Your vault is empty</h2>
+        <p>Drop files anywhere, search the web, or paste a link with <kbd>Ctrl</kbd>+<kbd>V</kbd>.</p>
+      </div>
+    </div>
+
+    <div class="view" id="view-library">
+      <div class="hero"><h1 id="libTitle">Library</h1><p id="libSub"></p></div>
+      <div class="toolbar">
+        <label class="field grow" data-ic="search"><input id="search" placeholder="Search titles, tags, descriptions  ( / )" spellcheck="false"></label>
+        <select id="fSource" title="Source"><option value="">All sources</option></select>
+        <select id="fSort" title="Sort">
+          <option value="recent">Recently added</option><option value="name">Name</option><option value="size">Size</option>
+          <option value="duration">Duration</option><option value="rating">Rating</option><option value="plays">Most watched</option>
+          <option value="watched">Last watched</option>
+        </select>
+        <div class="seg" id="viewSeg"><button data-mode="grid" class="on" data-ic="grid"></button><button data-mode="list" data-ic="list"></button></div>
+        <button class="btn primary" id="importBtn" data-ic="plus">Add files</button>
+      </div>
+      <div class="chips" id="kindChips">
+        <button class="chip on" data-kind="">All</button><button class="chip" data-kind="video">Videos</button>
+        <button class="chip" data-kind="image">Images</button><button class="chip" data-kind="audio">Audio</button>
+        <button class="chip" data-kind="fav">★ Favorites</button><span class="chip-col" id="colChip" hidden></span>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="empty small" id="libEmpty" hidden><p>Nothing matches.</p></div>
+      <div class="bulk" id="bulk" hidden>
+        <b id="bulkCount">0 selected</b>
+        <button class="btn" data-bulk="fav" data-ic="star">Favorite</button>
+        <button class="btn" data-bulk="col" data-ic="folder">Add to collection</button>
+        <button class="btn danger" data-bulk="del" data-ic="trash">Delete</button>
+        <button class="btn" data-bulk="clear" data-ic="x">Clear</button>
+      </div>
+    </div>
+
+    <div class="view" id="view-collections">
+      <div class="hero"><h1>Collections</h1><p>Group anything. Ctrl-click cards in the library to select several at once.</p></div>
+      <div class="toolbar"><button class="btn primary" id="newCol" data-ic="plus">New collection</button></div>
+      <div class="col-grid" id="colGrid"></div>
+    </div>
+
+    <div class="view" id="view-search">
+      <div class="hero"><h1>Search the web</h1><p>Results come through the vault's proxy (and Tor, if on). Your browser never touches these sites.</p></div>
+      <form class="toolbar" id="searchForm">
+        <select id="sSource"></select>
+        <label class="field grow" data-ic="search"><input id="sQuery" placeholder="Search…" spellcheck="false" autocomplete="off"></label>
+        <select id="sOrder" hidden></select>
+        <button class="btn primary" type="submit" data-ic="search">Search</button>
+      </form>
+      <div class="grid" id="sResults"></div>
+      <div class="empty small" id="sEmpty"><p>Pick a source and search.</p></div>
+    </div>
+
+    <div class="view" id="view-pull">
+      <div class="hero"><h1>Pull from the web</h1><p>Streams straight from yt-dlp into encryption. Nothing is ever written to disk in the clear.</p></div>
+      <form class="toolbar" id="pullForm">
+        <label class="field grow" data-ic="link"><input id="pullUrl" placeholder="Paste a video, playlist or channel link…" spellcheck="false" autocomplete="off"></label>
+        <button class="btn" type="button" id="infoBtn" data-ic="eye">Inspect</button>
+        <button class="btn primary" type="submit" data-ic="download">Pull</button>
+      </form>
+      <div class="info-card" id="infoCard" hidden></div>
+      <div class="q-head"><h2>Queue</h2><div><button class="btn small" id="clearDone" data-ic="trash">Clear finished</button></div></div>
+      <div class="jobs" id="jobs"></div>
+      <div class="empty small" id="jobsEmpty"><p>No jobs yet.</p></div>
+    </div>
+
+    <div class="view" id="view-subs">
+      <div class="hero"><h1>Subscriptions</h1><p>Channels and playlists checked in the background while the vault is open. New uploads are pulled automatically.</p></div>
+      <form class="toolbar" id="subForm">
+        <label class="field grow" data-ic="rss"><input id="subUrl" placeholder="Channel or playlist link" spellcheck="false"></label>
+        <label class="field" style="flex:0 1 220px"><input id="subName" placeholder="Name (optional)" spellcheck="false"></label>
+        <button class="btn primary" type="submit" data-ic="plus">Subscribe</button>
+      </form>
+      <div class="subs" id="subList"></div>
+      <div class="empty small" id="subEmpty"><p>No subscriptions yet.</p></div>
+    </div>
+
+    <div class="view" id="view-stats">
+      <div class="hero"><h1>Stats</h1><p>Everything below is computed from the encrypted index, locally.</p></div>
+      <div id="statsBody"></div>
+    </div>
+
+    <div class="view" id="view-settings">
+      <div class="hero"><h1>Settings</h1><p>Stored inside the encrypted index.</p></div>
+      <div class="tabs" id="setTabs">
+        <button class="on" data-tab="general">General</button><button data-tab="network">Downloads &amp; network</button>
+        <button data-tab="tools">Tools</button><button data-tab="security">Security</button>
+      </div>
+      <div class="tab-body" id="tab-general"></div>
+      <div class="tab-body" id="tab-network" hidden></div>
+      <div class="tab-body" id="tab-tools" hidden></div>
+      <div class="tab-body" id="tab-security" hidden></div>
+    </div>
+  </section>
+
+  <div id="dropzone"><div class="dz-inner"><div class="dz-ring"></div><b>Drop to encrypt</b></div></div>
+</div>
+
+<div id="player" hidden>
+  <div class="backdrop"></div>
+  <div class="pl-shell">
+    <div class="pl-top">
+      <div class="pl-title"><b id="plTitle"></b><small id="plMeta"></small></div>
+      <div class="pl-actions">
+        <div class="stars" id="plStars"></div>
+        <button class="icon-btn" id="plFav" data-ic="star" title="Favorite"></button>
+        <button class="icon-btn" id="plCol" data-ic="folder" title="Add to collection"></button>
+        <button class="icon-btn" id="plPull" data-ic="download" title="Pull into vault" hidden></button>
+        <button class="icon-btn" id="plExport" data-ic="export" title="Export decrypted copy"></button>
+        <button class="icon-btn" id="plInfoBtn" data-ic="info" title="Details (i)"></button>
+        <button class="icon-btn" id="plClose" data-ic="x" title="Close (Esc)"></button>
+      </div>
+    </div>
+    <div class="pl-body">
+      <div class="pl-main">
+        <div class="pl-stage" id="plStage">
+          <div class="pl-media" id="plMedia"></div>
+          <div class="pl-flash" id="plFlash"></div>
+          <div class="pl-tap left" data-tap="-10"></div><div class="pl-tap right" data-tap="10"></div>
+          <button class="v-nav prev" id="plPrev" data-ic="chevL"></button>
+          <button class="v-nav next" id="plNext" data-ic="chevR"></button>
+          <div class="pl-controls" id="plControls">
+            <div class="seek" id="plSeek">
+              <div class="seek-track"><i class="buf" id="plBuf"></i><i class="prog" id="plProg"></i><i class="ab" id="plAB" hidden></i></div>
+              <div class="seek-knob" id="plKnob"></div>
+              <div class="seek-tip" id="plTip"><div class="sb" id="plTipSb"></div><span id="plTipT">0:00</span></div>
+            </div>
+            <div class="ctl-row">
+              <button class="ctl" id="cPlay" data-ic="play" title="Play (k)"></button>
+              <button class="ctl" id="cBack" data-ic="rewind" title="Back 10s (j)"></button>
+              <button class="ctl" id="cFwd" data-ic="forward" title="Forward 10s (l)"></button>
+              <div class="vol"><button class="ctl" id="cMute" data-ic="volume" title="Mute (m)"></button><input type="range" id="cVol" min="0" max="1" step="0.01" value="1"></div>
+              <span class="time" id="cTime">0:00 / 0:00</span>
+              <span class="spacer"></span>
+              <div class="menu-wrap"><button class="ctl txt" id="cSpeed" title="Speed">1×</button><div class="menu" id="mSpeed" hidden></div></div>
+              <div class="menu-wrap" id="qWrap" hidden><button class="ctl txt" id="cQual" title="Quality">Auto</button><div class="menu" id="mQual" hidden></div></div>
+              <button class="ctl" id="cShot" data-ic="camera" title="Screenshot into vault"></button>
+              <button class="ctl" id="cTools" data-ic="scissors" title="Tools (t)"></button>
+              <button class="ctl" id="cPip" data-ic="pip" title="Picture in picture (p)"></button>
+              <button class="ctl" id="cFs" data-ic="expand" title="Fullscreen (f)"></button>
+            </div>
+          </div>
+        </div>
+        <div class="pl-tools" id="plTools" hidden>
+          <b>A–B loop</b>
+          <button class="btn small" id="tA">Set A</button><button class="btn small" id="tB">Set B</button><button class="btn small" id="tAB0">Clear</button>
+          <span class="ab-lbl" id="tABl">no loop</span>
+          <span class="spacer"></span>
+          <button class="btn small" id="tClip" data-ic="scissors">Export A–B as clip</button>
+          <button class="btn small" id="tConv" data-ic="film">Convert to MP4</button>
+          <button class="btn small" id="tMp3" data-ic="music">Extract MP3</button>
+          <button class="btn small" id="tRefetch" data-ic="refresh">Refetch metadata</button>
+        </div>
+      </div>
+      <aside class="pl-info" id="plInfo" hidden></aside>
+    </div>
+  </div>
+</div>
+
+<div id="palette" hidden>
+  <div class="backdrop"></div>
+  <div class="pal-box">
+    <label class="field" data-ic="search"><input id="palIn" placeholder="Type a command or search the vault…" spellcheck="false" autocomplete="off"></label>
+    <div class="pal-list" id="palList"></div>
+  </div>
+</div>
+
+<div id="dialog" hidden></div>
+<div id="toasts"></div>
+
+<script src="vendor/hls.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/library.js"></script>
+<script src="js/player.js"></script>
+<script src="js/web.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>
